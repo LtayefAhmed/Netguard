@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetGuard - Reconnaissance Réseau</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <h1>NetGuard</h1>
+                </div>
+                <p class="subtitle">Outil de Reconnaissance Réseau Avancé</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="discovery">
+                <i class="fas fa-search"></i>
+                Découverte d'Hôtes
+            </button>
+            <button class="tab-btn" data-tab="port-scan">
+                <i class="fas fa-network-wired"></i>
+                Scan de Ports
+            </button>
+            <button class="tab-btn" data-tab="quick-scan">
+                <i class="fas fa-bolt"></i>
+                Scan Rapide
+            </button>
+        </nav>
+
+        <!-- Découverte d'Hôtes -->
+        <div class="tab-content active" id="discovery">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-search"></i> Découverte d'Hôtes Actifs</h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label for="subnet-input">Sous-réseau à scanner :</label>
+                        <input type="text" id="subnet-input" placeholder="192.168.1.0/24" value="192.168.1.0/24">
+                        <button id="discover-btn" class="btn btn-primary">
+                            <i class="fas fa-search"></i>
+                            Découvrir les Hôtes
+                        </button>
+                    </div>
+                    
+                    <div id="discovery-loading" class="loading hidden">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Scan en cours...
+                    </div>
+                    
+                    <div id="discovery-results" class="results hidden">
+                        <div class="results-header">
+                            <h3>Hôtes Actifs Trouvés</h3>
+                            <div class="stats">
+                                <span id="host-count">0</span> hôtes trouvés en 
+                                <span id="scan-time">0</span> secondes
+                            </div>
+                        </div>
+                        <div id="hosts-grid" class="hosts-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan de Ports -->
+        <div class="tab-content" id="port-scan">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-network-wired"></i> Scanner les Ports d'un Hôte</h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label for="target-ip">Adresse IP cible :</label>
+                        <input type="text" id="target-ip" placeholder="192.168.1.1">
+                        
+                        <div class="port-range">
+                            <label for="start-port">Port de début :</label>
+                            <input type="number" id="start-port" value="1" min="1" max="65535">
+                            
+                            <label for="end-port">Port de fin :</label>
+                            <input type="number" id="end-port" value="1024" min="1" max="65535">
+                        </div>
+                        
+                        <button id="port-scan-btn" class="btn btn-primary">
+                            <i class="fas fa-network-wired"></i>
+                            Scanner les Ports
+                        </button>
+                    </div>
+                    
+                    <div id="port-scan-loading" class="loading hidden">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Scan des ports en cours...
+                    </div>
+                    
+                    <div id="port-scan-results" class="results hidden">
+                        <div class="results-header">
+                            <h3>Ports Ouverts</h3>
+                            <div class="stats">
+                                <span id="port-count">0</span> ports ouverts trouvés en 
+                                <span id="port-scan-time">0</span> secondes
+                            </div>
+                        </div>
+                        <div id="ports-table-container">
+                            <table id="ports-table">
+                                <thead>
+                                    <tr>
+                                        <th>Port</th>
+                                        <th>Service</th>
+                                        <th>Bannière</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ports-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan Rapide -->
+        <div class="tab-content" id="quick-scan">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-bolt"></i> Scan Rapide du Réseau</h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label for="quick-subnet">Sous-réseau à scanner :</label>
+                        <input type="text" id="quick-subnet" placeholder="192.168.1.0/24" value="192.168.1.0/24">
+                        <button id="quick-scan-btn" class="btn btn-primary">
+                            <i class="fas fa-bolt"></i>
+                            Lancer le Scan Rapide
+                        </button>
+                    </div>
+                    
+                    <div class="scan-info">
+                        <p><i class="fas fa-info-circle"></i> 
+                        Le scan rapide découvre les hôtes actifs et teste les ports les plus communs (21, 22, 23, 25, 53, 80, 135, 139, 443, 445, 3389, 8080, etc.)</p>
+                    </div>
+                    
+                    <div id="quick-scan-loading" class="loading hidden">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Scan rapide en cours...
+                    </div>
+                    
+                    <div id="quick-scan-results" class="results hidden">
+                        <div class="results-header">
+                            <h3>Résultats du Scan Rapide</h3>
+                            <div class="stats">
+                                <span id="quick-total-hosts">0</span> hôtes découverts, 
+                                <span id="quick-hosts-with-ports">0</span> avec des ports ouverts en 
+                                <span id="quick-scan-time">0</span> secondes
+                            </div>
+                        </div>
+                        <div id="quick-results-grid" class="quick-results-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour les détails de bannière -->
+        <div id="banner-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Détails de la Bannière</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="banner-info">
+                        <p><strong>Hôte :</strong> <span id="modal-host"></span></p>
+                        <p><strong>Port :</strong> <span id="modal-port"></span></p>
+                        <p><strong>Service :</strong> <span id="modal-service"></span></p>
+                    </div>
+                    <div class="banner-content">
+                        <h4>Bannière :</h4>
+                        <pre id="modal-banner"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
